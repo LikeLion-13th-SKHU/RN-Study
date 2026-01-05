@@ -72,6 +72,22 @@ export default function Modal() {
     );
   };
 
+  const updateThreadHashtag = (id: string, raw: string) => {
+    let v = raw.trim();
+
+    v = v.split(/\s+/)[0] ?? "";
+
+    v = v.replace(/^#+/, "");
+
+    v = v.replace(/[^\p{L}\p{N}_]/gu, "");
+
+    if (v.length > 20) v = v.slice(0, 20);
+
+    setThreads((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, hashtag: v } : t))
+    );
+  };
+
   const canAddThread = (threads.at(-1)?.text.trim().length ?? 0) > 0;
   const canPost = threads.every((thread) => thread.text.trim().length > 0);
 
@@ -120,6 +136,18 @@ export default function Modal() {
               <Ionicons name="close-outline" size={20} color="#8e8e93" />
             </TouchableOpacity>
           )}
+          <View style={styles.topicRow}>
+            <Text style={styles.arrow}>{">"}</Text>
+            <TextInput
+              style={styles.topicInput}
+              placeholder="Add a topic"
+              placeholderTextColor="#999"
+              value={item.hashtag ?? ""}
+              onChangeText={(text) => updateThreadHashtag(item.id, text)}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
         </View>
         <TextInput
           style={styles.input}
@@ -435,5 +463,26 @@ const styles = StyleSheet.create({
   locationText: {
     fontSize: 14,
     color: "#8e8e93",
+  },
+  topicRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  arrow: {
+    marginRight: 6,
+    marginLeft: 6,
+    fontSize: 14,
+    color: "#999",
+    includeFontPadding: false,
+  },
+
+  topicInput: {
+    flex: 1,
+    padding: 0,
+    margin: 0,
+    fontSize: 14,
+    lineHeight: 18,
+    includeFontPadding: false,
   },
 });
